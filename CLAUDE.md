@@ -56,6 +56,20 @@ Agent work follows `factory/AGENTS.md`: backlog row, own worktree (`factory/new-
 
 Develop on the branch designated for the session; commit with clear messages; open a PR only when asked. Don't push to `main` directly. Force-push only rebased feature branches, with `--force-with-lease`.
 
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues for SolomonSmith-dev/arda (`gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Five roles: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single context: root `GLOSSARY.md` plus ADRs in `docs/decisions/`. See `docs/agents/domain.md`.
+
 <!-- agent-team:begin -->
 ## agent-team
 
