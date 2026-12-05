@@ -18,7 +18,7 @@ is tracked in GitHub issues (Tom Bombadil audit deltas D2–D10, ops profiles).
 
 ## What This Is
 
-**Arda** is a unified, portfolio-ready multi-agent system. It collapses three disconnected projects (`earendil/`, `earendil-mcp/`, `tombombadil/`) into one cohesive codebase with a shared foundation, defined agent roles, a single Docker Compose stack, and one FastAPI entry point.
+**Arda** is a unified, production-ready multi-agent system. It collapses three disconnected projects (`earendil/`, `earendil-mcp/`, `tombombadil/`) into one cohesive codebase with a shared foundation, defined agent roles, a single Docker Compose stack, and one FastAPI entry point.
 
 Named after Tolkien's world. All agents are named after First Age characters.
 
@@ -157,7 +157,7 @@ USE_MOCK_LLM = os.getenv("USE_MOCK_LLM", "false").lower() == "true"
 
 ```
 arda/                               ← renamed from Agents/
-├── README.md                       ← portfolio-quality system overview
+├── README.md                       ← high-quality system overview
 ├── docker-compose.yml              ← Redis + Milvus + API service + worker
 ├── Dockerfile                      ← for the API service
 ├── pyproject.toml                  ← unified deps (replaces 3 requirements.txt)
@@ -473,7 +473,7 @@ EARENDIL_API_KEY=earendil-dev-key-2026
 
 ---
 
-### Phase 5 — Portfolio (README + Polish)
+### Phase 5 — README + Polish
 **Goal:** GitHub-ready. Someone can clone, run, and understand it in 10 minutes.
 
 1. Write `README.md`:

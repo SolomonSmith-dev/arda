@@ -1,6 +1,6 @@
 # ARDA 2-Minute Demo Script
 
-Goal: a recruiter watches this and understands what ARDA is in 120 seconds. Record with QuickTime screen recording (or asciinema for terminal-only). One take is fine. Done beats polished.
+Goal: a viewer watches this and understands what ARDA is in 120 seconds. Record with QuickTime screen recording (or asciinema for terminal-only). One take is fine. Done beats polished.
 
 Every command below was traced against the code on 2026-09-10. The API listens on **port 5000**, not 8000, and there is no `/chat` route.
 

@@ -15,12 +15,12 @@
 
 ## Goal
 
-Get ARDA running as a daily personal tool and a portfolio-quality system.
+Get ARDA running as a daily personal tool and a production-quality system.
 Daily use means: waking up to a GitHub activity brief on Telegram, asking
 the bot questions and getting real answers, and eventually having it
 discover OSS opportunities and tailor resumes autonomously.
 
-Portfolio quality means: clean PRs, tested code, design docs, and a README
+Production quality means: clean PRs, tested code, design docs, and a README
 that shows the full system working end-to-end.
 
 ---
@@ -364,7 +364,7 @@ next" narrative. Delivered Sunday mornings.
 
 ---
 
-## Git and Portfolio Strategy
+## Git Strategy
 
 Each phase ships as one PR with:
 - Spec document in `docs/superpowers/specs/`
@@ -375,7 +375,7 @@ Each phase ships as one PR with:
 Branch naming: `feature/phase-1-infra`, `feature/phase-2-github-audit`,
 `feature/phase-3-oss-discovery`, etc.
 
-The README "Example output" section is load-bearing for portfolio use. An
+The README "Example output" section is load-bearing for new readers. An
 engineer reading the README should be able to see the Telegram message,
 understand the data flow, and trace it to the code in under 5 minutes.
 

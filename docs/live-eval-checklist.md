@@ -113,5 +113,5 @@ Open the PR. CI runs `update_readme.py --check`, so it fails if the README and t
 ## Afterward
 
 - Total spend so far is the sum of `cost_usd` in `evals/results/spend-ledger.jsonl`. A later Opus run counts against the same $5.
-- Update your resume bullets from the live file, not the mock one, and cite `evals/results/<date>-live.json`.
+- Update any published summary from the live file, not the mock one, and cite `evals/results/<date>-live.json`.
 - Retake `docs/img/demo-page.png` against the deployed live demo once `docs/deploy-demo.md` is done.
