@@ -24,7 +24,7 @@ _Avoid_: Shell agent, runner
 
 **Task**:
 One unit of work given to an agent, which ends in one result.
-_Avoid_: Job, request
+_Avoid_: Job
 
 **Job**:
 Work that is set to run later or on a repeating schedule.
