@@ -48,6 +48,17 @@ uv run python -m agents.earendil.worker      # drains the shell task queue
 
 Docker: `cp .env.example .env`, set `ARDA_API_KEY` (and `USE_MOCK_LLM=false` plus `ANTHROPIC_API_KEY` for real calls), then `docker compose up -d`. On macOS AirPlay Receiver owns port 5000; use `ARDA_PORT=5050 docker compose up -d` or turn it off. Deployment runbooks: [`docs/cutover.md`](docs/cutover.md) (production), [`docs/deploy-demo.md`](docs/deploy-demo.md) (public demo behind a Cloudflare Tunnel).
 
+### Sentry (optional)
+
+The API sends errors, traces and logs to Sentry when `SENTRY_DSN` is set, and does nothing when it is not. `SENTRY_ENVIRONMENT` is optional: it defaults to `production` for a live or demo process and `development` with the mock LLM. Traces are sampled at 0.2 in `production` and 1.0 anywhere else. Request bodies, headers, cookies, query strings, client addresses, prompts and local variables are not sent, and known secret shapes are masked ([`core/sentry.py`](core/sentry.py)). Exception messages and log text are sent, so do not put personal data in them. The worker, Galadriel, Gwaihir and Discord processes are not instrumented.
+
+Send one test error, trace and log, after setting `SENTRY_DSN` (there is no debug route):
+
+```bash
+uv run python -m core.sentry               # local
+docker compose exec api python -m core.sentry   # deployed
+```
+
 ![ARDA demo page in mock mode: a question, the retrieved answer, and a trace of specialist, tool calls, latency and tokens](docs/img/demo-page.png)
 
 *The demo page (`DEMO_MODE=true`) in mock mode. Shell execution is refused in the router, the agent and the worker.*

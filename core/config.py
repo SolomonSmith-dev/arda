@@ -117,6 +117,12 @@ class Settings(BaseSettings):
     demo_trust_cf_header: bool = False
     demo_corpus_dir: str = "evals/retrieval/corpus"
 
+    # Sentry (core/sentry.py). Empty DSN means Sentry never starts. The
+    # environment defaults to "production" for a live or demo process and
+    # "development" for the mock path.
+    sentry_dsn: str = ""
+    sentry_environment: str = ""
+
     # Logging
     log_level: str = "INFO"
     log_format: Literal["json", "console"] = "json"

@@ -8,6 +8,7 @@ from uuid import uuid4
 import structlog
 
 from core.config import settings
+from core.sentry import forward_structlog
 
 _trace_id_var: ContextVar[str | None] = ContextVar("trace_id", default=None)
 _configured = False
@@ -50,6 +51,7 @@ def configure_logging() -> None:
         structlog.processors.add_log_level,
         structlog.processors.TimeStamper(fmt="iso", utc=True),
         _inject_trace_id,
+        forward_structlog,
     ]
 
     if settings.log_format == "json":
