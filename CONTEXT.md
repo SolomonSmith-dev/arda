@@ -18,5 +18,7 @@ Multi-agent FastAPI + MCP system (Tolkien-named agents) for orchestration, RAG, 
 | Resource | Location | Contains |
 |----------|----------|----------|
 | CLAUDE | `CLAUDE.md` | Architecture map |
+| Glossary | `GLOSSARY.md` | Domain terms |
+| Decisions | `docs/decisions/` | ADRs |
 | AGENTS | `AGENTS.md` | Agent-facing rules |
 | Graph | `graphify-out/` | God node: AgentTask |
