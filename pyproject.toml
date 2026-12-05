@@ -81,6 +81,11 @@ dependencies = [
 
     # Prometheus counters (Tom Bombadil PR 6 metrics).
     "prometheus-client>=0.20",
+
+    # Error monitoring, tracing and logs (core/sentry.py). Inert without
+    # SENTRY_DSN. 3.x collects far more by default than 2.x did, so the
+    # opt-outs in core/sentry.py must be re-read before any major bump.
+    "sentry-sdk>=3.0.2,<4",
 ]
 
 [project.optional-dependencies]

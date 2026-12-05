@@ -3,6 +3,8 @@ from __future__ import annotations
 import os
 
 os.environ.setdefault("ARDA_API_KEY", "test-arda-key-ci")
+# Overrides any DSN in a developer's env file: the suite must never send to Sentry.
+os.environ["SENTRY_DSN"] = ""
 
 import pytest
 
