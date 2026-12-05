@@ -5,7 +5,7 @@
 
 ## Context
 
-An audit on 2026-12-04 recommended rewriting the core: one tool loop in place of the orchestrator graph and four specialists, one SQLite store, and Tom Bombadil moved to its own repo. The owner asked for a rewrite plan and has not yet chosen a scope. The next release must be in production and usable as portfolio evidence soon.
+An audit on 2026-12-04 recommended rewriting the core: one tool loop in place of the orchestrator graph and four specialists, one SQLite store, and Tom Bombadil moved to its own repo. The owner asked for a rewrite plan and has not yet chosen a scope. The next release must be in production and usable soon.
 
 ## Decision
 

@@ -5,7 +5,7 @@
 
 ## Context
 
-ARDA can run shell commands. A prompt that reaches the executor can run a command. A hiring manager or a customer still needs a URL that works without cloning the repo. The mock baseline shows that routing alone does not stop injected requests.
+ARDA can run shell commands. A prompt that reaches the executor can run a command. A reader or a customer still needs a URL that works without cloning the repo. The mock baseline shows that routing alone does not stop injected requests.
 
 ## Decision
 
