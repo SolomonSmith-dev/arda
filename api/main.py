@@ -24,6 +24,7 @@ from api.routes import tasks as tasks_routes
 from core.config import settings
 from core.logging import get_logger
 from core.redis_client import get_redis_async, get_redis_sync, redis_reachable
+from core.sentry import init_sentry
 from core.shell_policy import CommandNotAllowedError
 
 log = get_logger("api.main")
@@ -149,4 +150,6 @@ def create_app() -> FastAPI:
     return app
 
 
+# Before create_app so the FastAPI integration wraps the app. No-op without SENTRY_DSN.
+init_sentry()
 app = create_app()
