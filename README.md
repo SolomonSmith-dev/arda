@@ -25,7 +25,8 @@ Clean clone, no API keys, no Docker. Needs [uv](https://docs.astral.sh/uv/) and 
 
 ```bash
 git clone https://github.com/SolomonSmith-dev/arda && cd arda
-uv sync --extra dev                # slim install: no torch, no pymilvus
+# slim install: no torch, no pymilvus. Copy mode because nltk refuses hard-linked files.
+UV_LINK_MODE=copy uv sync --extra dev
 cp .env.example .env               # ships with USE_MOCK_LLM=true
 uv run pytest tests/ -q            # 631 collected, 618 passed, 13 skipped, no network
 scripts/check.sh                   # the CI gate, same script CI runs
