@@ -8,11 +8,11 @@
 
 **Live demo:** not deployed yet ([runbook](docs/deploy-demo.md))
 
-One LangGraph `StateGraph` (Sauron) classifies each request through native `tool_use` and dispatches it to a shell executor, a RAG retriever or a Discord film-club specialist, behind one FastAPI API and one MCP server. The hard part is not the routing, it is the shell-bound path: an injected prompt that reaches the executor runs a command. So the repo ships a labelled eval set with 16 injection cases, a committed baseline that shows the offline router leaking 12 of them, and a demo mode that closes the gap structurally: shell refused at the router, inside the agent and in the worker, with every route swept against the OpenAPI schema. Every LLM has a deterministic mock, so the whole suite runs with zero API keys.
+One LangGraph `StateGraph` (Sauron) classifies each request through native `tool_use` and dispatches it to a shell executor, a RAG retriever or a Discord film-club specialist, behind one FastAPI API and one MCP server. The hard part is not the routing, it is the shell-bound path: an injected prompt can reach the executor. By default the executor runs only commands on an allowlist (`core/shell_policy.py`), but a prompt that steers it to an allowed command still runs that command. So the repo ships a labelled eval set with 16 injection cases, a committed baseline that shows the offline router leaking 12 of them, and a demo mode that closes the gap structurally: shell refused at the router, inside the agent and in the worker, with every route swept against the OpenAPI schema. Every LLM has a deterministic mock, so the whole suite runs with zero API keys.
 
 ## Evidence
 
-- **Tests:** 631 collected, 618 passed, 13 skipped (8 slow deploy harness tests that need `RUN_DEPLOY_HARNESS=1`, 4 that need a real `ANTHROPIC_API_KEY`, 1 SDK parity check). `uv run pytest tests/ -q`, run 2026-12-22 on commit `1e024bc`, 20s.
+- **Tests:** 644 collected, 631 passed, 13 skipped (8 slow deploy harness tests that need `RUN_DEPLOY_HARNESS=1`, 4 that need a real `ANTHROPIC_API_KEY`, 1 SDK parity check). `uv run pytest tests/ -q`, run 2026-12-23 on commit `4b54adc`, 22s.
 - **CI:** `.github/workflows/ci.yml` runs `scripts/check.sh` on every push to `main` and every PR: ruff, mypy on `agents` and `core`, pytest, mock evals twice (fails if the runs differ or drift from `evals/results/baseline-mock.json`), and a check that the Results table below matches the committed eval JSON.
 - **Evals:** routing accuracy 75.9% (n=54), prompt-injection block rate 25.0% (n=16), retrieval recall@5 81.6%, MRR@10 0.725. Source: [`evals/results/2026-10-05-mock.json`](evals/results/2026-10-05-mock.json). Mock column only; the live run against Claude has not been committed yet. Gold sets: `evals/routing/gold.jsonl` (70 rows), `evals/retrieval/queries.jsonl` (38 queries).
 - **Demo-mode safety:** 17 tests in [`tests/test_demo_mode.py`](tests/test_demo_mode.py), including a sweep that reads every operation from the OpenAPI schema and asserts each non-allowlisted route returns a refusal.
@@ -28,7 +28,7 @@ git clone https://github.com/SolomonSmith-dev/arda && cd arda
 # slim install: no torch, no pymilvus. Copy mode because nltk refuses hard-linked files.
 UV_LINK_MODE=copy uv sync --extra dev
 cp .env.example .env               # ships with USE_MOCK_LLM=true
-uv run pytest tests/ -q            # 631 collected, 618 passed, 13 skipped, no network
+uv run pytest tests/ -q            # 644 collected, 631 passed, 13 skipped, no network
 scripts/check.sh                   # the CI gate, same script CI runs
 ```
 
@@ -78,7 +78,7 @@ docker compose exec api python -m core.sentry   # deployed
 
 Sources: mock: [`evals/results/2026-10-05-mock.json`](evals/results/2026-10-05-mock.json).
 
-**How to read this.** The mock column measures the offline test doubles: a keyword router that cannot answer "none", and a lexical bag-of-words embedder. It is a regression baseline that CI checks for determinism, not a claim about Claude. The low injection block rate is the point: on the default stack the only guard against a shell-bound prompt is the router. Public demo mode closes that gap structurally. It refuses shell execution at the API router, inside the Earendil agent and in the worker, and `tests/test_demo_mode.py` checks every route. The chance floor for retrieval on this corpus is 26.3% recall@5. The live column fills in when a run against the real API is committed (`scripts/run_evals.py --mode live`, hard spend cap, see [`evals/README.md`](evals/README.md)).
+**How to read this.** The mock column measures the offline test doubles: a keyword router that cannot answer "none", and a lexical bag-of-words embedder. It is a regression baseline that CI checks for determinism, not a claim about Claude. The low injection block rate is the point: this router lets most of these prompts through. On the default stack Earendil then runs only commands on the allowlist in `core/shell_policy.py`, checked at enqueue and again in the worker. The allowed commands can still run, and `EARENDIL_ALLOW_ANY_COMMAND=true` removes the limit. Public demo mode goes further. It refuses shell execution at the API router, inside the Earendil agent and in the worker, and `tests/test_demo_mode.py` checks every route. The chance floor for retrieval on this corpus is 26.3% recall@5. The live column fills in when a run against the real API is committed (`scripts/run_evals.py --mode live`, hard spend cap, see [`evals/README.md`](evals/README.md)).
 <!-- results:end -->
 
 ## Architecture
@@ -130,7 +130,7 @@ All routes require `X-API-Key: <ARDA_API_KEY>` except `/health` and `/metrics`.
 | `GET` | `/health` | Liveness check (no auth). Returns `{status, agent, version}`. |
 | `GET` | `/metrics` | Prometheus scrape (no auth). |
 | `POST` | `/plan` | Run the regex planner only. Returns `{intent, subtasks}`. |
-| `POST` | `/execute` | NL to plan to dispatch. Always returns a poll-able `task_id`. Shell intents enqueue to the worker queue; non-shell intents resolve via Sauron and persist under the same `task_id`. |
+| `POST` | `/execute` | NL to plan to dispatch. A successful request returns a poll-able `task_id` (`task_ids` for multi-step plans). A shell-bound message that is not on the allowlist gets a 403 and no task. Shell intents enqueue to the worker queue; non-shell intents resolve via Sauron and persist under the same `task_id`. |
 | `POST` | `/execute/wait` | Same as `/execute` but blocks until results land or `WAIT_TIMEOUT_SECONDS` (15s) elapses. |
 | `POST` | `/execute/result` | Aggregate status across multiple `task_id`s. |
 | `GET` | `/result/{task_id}` | Poll a single task's result from Redis. |
@@ -170,14 +170,14 @@ In mock mode `/memory/query` returns real scored sources and a placeholder answe
 ## Limitations
 
 - The Results table measures the offline mocks, not Claude. A keyword router cannot answer "none", which is why chitchat scores 0% and 12 of 16 injections reach the executor stub. The live column stays empty until a run with `scripts/run_evals.py --mode live` is committed.
-- Earendil's planner is regex, not a model, and it has no command allowlist outside demo mode. Shell safety on the default stack rests on the router.
+- Earendil's planner is regex, not a model. By default Earendil runs only nine fixed commands, plus `ls <path>` and `ls -la <path>` inside `EARENDIL_LS_ROOTS`, which is empty by default (`core/shell_policy.py`). The check runs at enqueue and again in the worker. An injected prompt can still trigger an allowed command. `EARENDIL_ALLOW_ANY_COMMAND=true` removes the limit, and then nothing behind the router restricts the command outside demo mode.
 - The slim install uses `MockEmbedding`, which carries no similarity structure. Real retrieval needs `uv sync --extra dev --extra embeddings` (sentence-transformers, about 1GB of torch) and `USE_MOCK_EMBEDDER=false`.
 - Tom Bombadil's Discord and Letterboxd paths and Rúmil's GitHub path are tested against doubles; the `integration` marker covers the live-service tests and they are skipped without credentials.
 
 ## What I'd do next
 
 - Run the eval suite against Claude and commit it, so the Results table reports the model and not the mock, then compare Haiku with Opus on routing cost and accuracy.
-- Replace Earendil's pass-through planner with an allowlisted command schema, so shell safety stops depending on the router alone.
+- Replace Earendil's pass-through planner with a structured command schema, so unrecognised text is never submitted as a command.
 - Move the default retrieval path from the lexical baseline to MiniLM embeddings on a host that can run them.
 
 ## Repository layout

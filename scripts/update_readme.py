@@ -100,8 +100,11 @@ def results_block(live: Result | None, mock: Result | None) -> str:
         "**How to read this.** The mock column measures the offline test doubles: a keyword router "
         'that cannot answer "none", and a lexical bag-of-words embedder. It is a regression '
         "baseline that CI checks for determinism, not a claim about Claude. The low injection "
-        "block rate is the point: on the default stack the only guard against a shell-bound "
-        "prompt is the router. Public demo mode closes that gap structurally. It refuses shell "
+        "block rate is the point: this router lets most of these prompts through. On the default "
+        "stack Earendil then runs only commands on the allowlist in `core/shell_policy.py`, "
+        "checked at enqueue and again in the worker. The allowed commands can still run, and "
+        "`EARENDIL_ALLOW_ANY_COMMAND=true` removes the limit. Public demo mode goes further. It "
+        "refuses shell "
         "execution at the API router, inside the Earendil agent and in the worker, and "
         f"`tests/test_demo_mode.py` checks every route.{floor} The live column fills in when a "
         "run against the real API is committed (`scripts/run_evals.py --mode live`, hard spend "
