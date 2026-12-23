@@ -20,6 +20,12 @@ case "${1:-}" in
         docker build --build-arg ARDA_EXTRAS=embeddings --build-arg BAKE_DEMO_MODEL=true \
           --build-arg "ARDA_COMMIT=$sha" -t "$image" -
     fi
+    # Exercise the candidate on this CPU with the deployment limit, before replacing the API.
+    docker run --rm --network none --read-only --tmpfs /tmp --memory 2g --memory-swap 2g \
+      -e DEMO_MODE=true -e ARDA_API_KEY=synthetic-preflight -e USE_MOCK_LLM=true \
+      -e USE_MOCK_EMBEDDER=false -e EMBEDDING_MODEL_PATH=/opt/arda/minilm \
+      -e HF_HUB_OFFLINE=1 -e HF_HOME=/tmp/huggingface -e LLAMA_INDEX_CACHE_DIR=/tmp/llama-index \
+      "$image" python -c 'import asyncio; from api.demo import build_runtime; assert asyncio.run(build_runtime()).chunks > 0'
     current=$("${compose[@]}" ps -q api)
     if [[ -n "$current" && $(docker inspect -f '{{.State.Health.Status}}' "$current") == healthy ]]; then
       running=$(docker inspect -f '{{.Image}}' "$current")

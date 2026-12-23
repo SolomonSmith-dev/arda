@@ -15,4 +15,11 @@ jobs:
       - name: Audit the installed release dependencies
         run: |
           docker exec arda-demo-api-1 python -m pip list --exclude-editable --format freeze > "$RUNNER_TEMP/installed.txt"
-          pipx run pip-audit --no-deps --disable-pip -r "$RUNNER_TEMP/installed.txt"
+          # The CPU wheel uses the upstream torch release with a local build suffix.
+          sed -i -E 's/^(torch==[0-9.]+)\+cpu$/\1/' "$RUNNER_TEMP/installed.txt"
+          # See the release runbook. Expire this single exception on 2027-01-07.
+          exceptions=()
+          if [[ $(date -u +%F) < 2027-01-07 ]]; then
+            exceptions+=(--ignore-vuln CVE-2026-137940)
+          fi
+          pipx run pip-audit --no-deps --disable-pip "${exceptions[@]}" -r "$RUNNER_TEMP/installed.txt"

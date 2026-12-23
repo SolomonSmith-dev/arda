@@ -34,10 +34,10 @@ src=(docker compose -p rehearsal-source)
 dst=(docker compose -p rehearsal-restored)
 "${src[@]}" up -d --no-build --wait redis api
 "${src[@]}" exec -T redis redis-cli RPUSH synthetic:queue sample
-"${src[@]}" exec -T api sh -ec 'echo sample >/app/.arda/synthetic-index'
+"${src[@]}" exec -T api python - seed < tests/deploy/test_snapshot.py
 bash deploy/private-state.sh backup rehearsal-source "$RUNNER_TEMP/backup"
 "${src[@]}" stop
 bash deploy/private-state.sh restore rehearsal-restored "$RUNNER_TEMP/backup"
 "${dst[@]}" up -d --no-build --wait redis api
 [[ $("${dst[@]}" exec -T redis redis-cli LINDEX synthetic:queue 0) == sample ]]
-[[ $("${dst[@]}" exec -T api cat /app/.arda/synthetic-index) == sample ]]
+"${dst[@]}" exec -T api python - verify < tests/deploy/test_snapshot.py

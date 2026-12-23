@@ -15,6 +15,8 @@ CI runs the same release and health commands on a fresh Ubuntu runner. The **Cle
 
 In the local Linux ARM64 rehearsal, the first dependency install attempted to pull GPU libraries. The CPU-only PyTorch build fixed that. The first read-only boot then failed when LlamaIndex tried writing its cache to the root filesystem. Moving the cache to tmpfs allowed all 22 chunks to load with the network disabled. The image measured 675,350,445 bytes. The API process used 732,196 KiB RSS after startup under a 2 GiB container limit. The offline paraphrase test ranked the expected document first among three.
 
+The production Core 2 Duo CPU and its available RAM remain unverified for this image. Before the first public deployment, run the versioned release command on the target with the tunnel closed. It indexes the corpus with the actual CPU, a read-only root, networking disabled and a 2 GiB memory cap before replacing the API. Stop if it fails. Use the tunnel setup only after that check passes. Backups in the CI rehearsal must restore a named LangGraph thread and a queryable Finrod document as well as a Redis queue entry.
+
 ## Private backup and restore
 
 Run from the private checkout. Protect backup directories as production data. Copy completed backups to restricted off-host storage and record their commit and timestamp outside the archive.
@@ -26,6 +28,8 @@ Run from the private checkout. Protect backup directories as production data. Co
 - The backup covers the default SQLite and Finrod paths on the shared state volume and the Redis dataset. Back up separate operator inputs, including Letterboxd exports, bot identity settings and host-managed configuration, through the host's private backup process. The public demo has no persistent volume.
 
 ## Monitor and respond
+
+The text-only demo has one temporary dependency-audit exception through January 6, 2027 UTC. Pillow ships with sentence-transformers. The affected ImageMath integer operations require image processing, while the demo accepts text and embeds Markdown. The advisory listed no patched version on December 23. The exception covers only CVE-2026-137940. Recheck before merging or adding any image input, and remove the exception when a fixed Pillow release is available. CI audits the public Torch version corresponding to the CPU wheel because PyPI does not index the local CPU suffix. [Pillow advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
 
 Configure the uptime monitor to check the public `/health` every minute and notify Solomon after two consecutive failures. Verify the notification destination with the owner. Compare the reported revision with the release log. Scrape `/metrics` for failures and refusals. Read the daily allowance from `/demo/status`.
 
