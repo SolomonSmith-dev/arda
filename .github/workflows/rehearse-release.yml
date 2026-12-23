@@ -1,0 +1,25 @@
+name: Clean-host rehearsal
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Rehearse release and recovery with synthetic data
+        run: bash scripts/rehearse-release.sh
+      - name: Audit the installed release dependencies
+        run: |
+          docker exec arda-demo-api-1 python -m pip list --exclude-editable --format freeze > "$RUNNER_TEMP/installed.txt"
+          # The CPU wheel uses the upstream torch release with a local build suffix.
+          sed -i -E 's/^(torch==[0-9.]+)\+cpu$/\1/' "$RUNNER_TEMP/installed.txt"
+          # See the release runbook. Expire this single exception on 2027-01-07.
+          exceptions=()
+          if [[ $(date -u +%F) < 2027-01-07 ]]; then
+            exceptions+=(--ignore-vuln CVE-2026-137940)
+          fi
+          pipx run pip-audit --no-deps --disable-pip "${exceptions[@]}" -r "$RUNNER_TEMP/installed.txt"

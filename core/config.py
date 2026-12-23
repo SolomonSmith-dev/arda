@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     # USE_MOCK_EMBEDDER=true explicitly on weak hosts to keep real
     # Anthropic LLM calls while avoiding the ~1GB torch footprint.
     use_mock_embedder: bool | None = None
+    embedding_model_path: str = ""
 
     # Model overrides per tier
     orchestrator_model: str = "claude-opus-5"

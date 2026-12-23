@@ -30,4 +30,4 @@ def build_embed_model() -> Any:
     # transitively imports torch + transformers. We only reach here when
     # mock embeddings are explicitly disabled.
     from llama_index.embeddings.huggingface import HuggingFaceEmbedding
-    return HuggingFaceEmbedding(model_name=DEFAULT_HF_MODEL)
+    return HuggingFaceEmbedding(model_name=settings.embedding_model_path or DEFAULT_HF_MODEL)
