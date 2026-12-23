@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Reconcile the ARDA deploy host onto origin/main.
 #
-# Context: home-server (100.112.3.116, /home/solomon/Code/arda-stack/arda)
+# Context: <server-host> (<tailnet-ip>, /path/to/arda)
 # has been running claude/pr-6-hardening for months. That tree predates the
 # LangGraph orchestrator, the LlamaIndex Finrod migration, CI, and the whole
 # integration suite. Nothing on it is unique -- see AGENTS.md "Deploy host
