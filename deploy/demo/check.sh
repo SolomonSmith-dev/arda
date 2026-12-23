@@ -17,6 +17,11 @@ has() { case "$1" in *"$2"*) return 0;; *) return 1;; esac; }
 get() { curl -s --max-time 20 "$@"; }
 
 # 1. Status: up, live (real Claude, not mock), shell off, corpus loaded.
+if health=$(get -f "$BASE/health"); then
+  ok "GET /health $health"
+else
+  bad "GET /health failed"
+fi
 st=$(get -w $'\n%{http_code}' "$BASE/demo/status") || st=$'\n000'
 code=${st##*$'\n'}; body=${st%$'\n'*}
 if [ "$code" != 200 ]; then

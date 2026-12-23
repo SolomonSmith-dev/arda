@@ -245,6 +245,10 @@ class DemoRuntime:
     sem: asyncio.Semaphore
     live: bool
     chunks: int
+    requests: int = 0
+    refusals: int = 0
+    errors: int = 0
+    tokens: int = 0
 
 
 def _build_chat_client() -> Any:
@@ -413,9 +417,13 @@ async def ask(req: AskRequest, request: Request) -> JSONResponse:
     refused = any(c["status"] == "refused" for c in trace.tool_calls)
     tokens_in = trace.input_tokens
     tokens_out = trace.output_tokens
-    rt.budget.charge(
-        tokens_in + tokens_out + sum(c["est_tokens"] for c in trace.tool_calls)
-    )
+    charged = tokens_in + tokens_out + sum(c["est_tokens"] for c in trace.tool_calls)
+    rt.budget.charge(charged)
+    rt.tokens += charged
+    if refused:
+        rt.refusals += 1
+    elif res.status == TaskStatus.FAILED:
+        return JSONResponse({"error": "demo request failed"}, status_code=500)
     # Counts only. No message text, no answer text, no client address.
     log.info(
         "demo_request",
@@ -462,8 +470,25 @@ def install(app: FastAPI) -> None:
                 {"error": "this endpoint is disabled in demo mode"}, status_code=403
             )
         length = request.headers.get("content-length")
+        ask = request.method == "POST" and request.url.path == "/demo/ask"
+        if ask:
+            rt = request.app.state.demo
+            rt.requests += 1
         if length and length.isdigit() and int(length) > MAX_BODY_BYTES:
+            if ask:
+                rt.refusals += 1
             return JSONResponse({"error": "request too large"}, status_code=413)
-        return await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception:
+            if ask:
+                rt.errors += 1
+            raise
+        if ask:
+            if response.status_code >= 500:
+                rt.errors += 1
+            elif response.status_code >= 400:
+                rt.refusals += 1
+        return response
 
     app.include_router(router)

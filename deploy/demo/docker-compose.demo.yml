@@ -15,6 +15,7 @@ services:
       - .env.demo
     environment: !override
       DEMO_MODE: "true"
+      ARDA_COMMIT: "${ARDA_COMMIT:-unknown}"
     depends_on: !reset []
     volumes: !reset []
     read_only: true

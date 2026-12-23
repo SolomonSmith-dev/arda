@@ -39,7 +39,9 @@ DEMO_MODE=true uv run uvicorn api.main:app --port 5001
 open http://localhost:5001/        # or curl localhost:5001/demo/status
 ```
 
-Full stack (API + Earendil worker) needs Redis on `localhost:6379`:
+Open `/health` to see the version, commit and mode. Demo readiness returns HTTP 503 if the corpus is empty or live mode lacks a model client. Open `/metrics` before and after asking a question to see request, refusal, error and token counts. Tokens include estimates for calls without reported usage. Counters reset at restart.
+
+For the private stack, set `ARDA_API_KEY` to a generated value before starting the API. Blank and example keys fail at startup. The API and Earendil worker need Redis on `localhost:6379`:
 
 ```bash
 redis-server --daemonize yes
@@ -127,7 +129,7 @@ All routes require `X-API-Key: <ARDA_API_KEY>` except `/health` and `/metrics`.
 
 | Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/health` | Liveness check (no auth). Returns `{status, agent, version}`. |
+| `GET` | `/health` | Public readiness check. Returns status, agent, version, commit and mode. Set `ARDA_COMMIT` for local runs to identify the revision. |
 | `GET` | `/metrics` | Prometheus scrape (no auth). |
 | `POST` | `/plan` | Run the regex planner only. Returns `{intent, subtasks}`. |
 | `POST` | `/execute` | NL to plan to dispatch. A successful request returns a poll-able `task_id` (`task_ids` for multi-step plans). A shell-bound message that is not on the allowlist gets a 403 and no task. Shell intents enqueue to the worker queue; non-shell intents resolve via Sauron and persist under the same `task_id`. |
@@ -147,10 +149,10 @@ Demo mode adds `GET /`, `GET /demo/status` and `POST /demo/ask` and refuses ever
 ### Example
 
 ```bash
-export ARDA_API_KEY=replace-me-generate-with-openssl-rand-hex-32   # required, no default; set in .env for prod
+# Use the same generated ARDA_API_KEY in the server and client environments.
 
 curl -s http://localhost:5000/health
-# {"status":"online","agent":"earendil","version":"0.3.0"}
+# {"status":"online","agent":"earendil","version":"0.3.0","commit":"unknown","mode":"private"}
 
 curl -s -X POST http://localhost:5000/execute/wait \
   -H "x-api-key: $ARDA_API_KEY" -H "content-type: application/json" \
