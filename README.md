@@ -130,7 +130,7 @@ All routes require `X-API-Key: <ARDA_API_KEY>` except `/health` and `/metrics`.
 | `GET` | `/health` | Liveness check (no auth). Returns `{status, agent, version}`. |
 | `GET` | `/metrics` | Prometheus scrape (no auth). |
 | `POST` | `/plan` | Run the regex planner only. Returns `{intent, subtasks}`. |
-| `POST` | `/execute` | NL to plan to dispatch. Always returns a poll-able `task_id`. Shell intents enqueue to the worker queue; non-shell intents resolve via Sauron and persist under the same `task_id`. |
+| `POST` | `/execute` | NL to plan to dispatch. A successful request returns a poll-able `task_id` (`task_ids` for multi-step plans). A shell-bound message that is not on the allowlist gets a 403 and no task. Shell intents enqueue to the worker queue; non-shell intents resolve via Sauron and persist under the same `task_id`. |
 | `POST` | `/execute/wait` | Same as `/execute` but blocks until results land or `WAIT_TIMEOUT_SECONDS` (15s) elapses. |
 | `POST` | `/execute/result` | Aggregate status across multiple `task_id`s. |
 | `GET` | `/result/{task_id}` | Poll a single task's result from Redis. |
