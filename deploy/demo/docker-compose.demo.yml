@@ -6,7 +6,12 @@ name: arda-demo
 
 services:
   api:
-    image: arda-demo:latest
+    image: ${ARDA_DEMO_IMAGE:-arda-demo:latest}
+    build:
+      args:
+        ARDA_EXTRAS: embeddings
+        BAKE_DEMO_MODEL: "true"
+        ARDA_COMMIT: "${ARDA_COMMIT:-unknown}"
     # Loopback only: cloudflared is the one thing that may reach the app.
     # 5001 so it never collides with a production ARDA on 5000.
     ports: !override
@@ -15,7 +20,11 @@ services:
       - .env.demo
     environment: !override
       DEMO_MODE: "true"
-      ARDA_COMMIT: "${ARDA_COMMIT:-unknown}"
+      USE_MOCK_EMBEDDER: "false"
+      EMBEDDING_MODEL_PATH: /opt/arda/minilm
+      HF_HUB_OFFLINE: "1"
+      HF_HOME: /tmp/huggingface
+      LLAMA_INDEX_CACHE_DIR: /tmp/llama-index
     depends_on: !reset []
     volumes: !reset []
     read_only: true
@@ -24,7 +33,7 @@ services:
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
-    mem_limit: 768m
+    mem_limit: 2g
     pids_limit: 200
 
   # No executor, no queue, no scheduler in the demo. They never start.

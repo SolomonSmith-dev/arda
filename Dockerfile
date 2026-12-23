@@ -29,12 +29,23 @@ COPY evals/retrieval/corpus ./evals/retrieval/corpus
 # `full` additionally pulls pymilvus, which needs a Milvus server to be
 # useful and an SSE4.2-capable CPU to run against.
 ARG ARDA_EXTRAS=""
+RUN if [ "$ARDA_EXTRAS" = embeddings ]; then \
+        pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.13.0"; \
+    fi
 RUN pip install --upgrade pip \
  && if [ -n "$ARDA_EXTRAS" ]; then \
         pip install -e ".[$ARDA_EXTRAS]"; \
     else \
         pip install -e .; \
     fi
+
+ARG BAKE_DEMO_MODEL=false
+RUN if [ "$BAKE_DEMO_MODEL" = true ]; then \
+        python -c "from huggingface_hub import snapshot_download; snapshot_download('sentence-transformers/all-MiniLM-L6-v2', revision='c9745ed1d9f207416be6d2e6f8de32d1f16199bf', local_dir='/opt/arda/minilm', allow_patterns=['*.json','*.txt','model.safetensors'])"; \
+    fi
+ARG ARDA_COMMIT=unknown
+ENV ARDA_COMMIT=$ARDA_COMMIT
+LABEL org.opencontainers.image.revision=$ARDA_COMMIT
 
 EXPOSE 5000
 

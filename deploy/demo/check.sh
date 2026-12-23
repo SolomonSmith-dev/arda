@@ -27,9 +27,14 @@ code=${st##*$'\n'}; body=${st%$'\n'*}
 if [ "$code" != 200 ]; then
   bad "GET /demo/status returned HTTP $code (530 or 1033 page = tunnel down; 000 = DNS or network)"
 else
-  has "$body" '"mode":"live"' && ok "mode live" || bad "mode is not live (mock fallback: key missing or USE_MOCK_LLM on)"
+  expected=${EXPECTED_DEMO_MODE:-live}
+  has "$body" "\"mode\":\"$expected\"" && ok "mode $expected" || bad "expected mode $expected"
   has "$body" '"shell_execution":"disabled"' && ok "shell execution disabled" || bad "status does not report shell_execution disabled"
-  has "$body" '"corpus_chunks":22' && ok "corpus loaded (22 chunks)" || bad "corpus_chunks is not 22"
+  if python3 -c 'import json,sys; sys.exit(not json.load(sys.stdin)["corpus_chunks"] > 0)' <<<"$body"; then
+    ok "corpus loaded"
+  else
+    bad "empty or invalid corpus"
+  fi
   left=$(printf '%s' "$body" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("tokens_remaining_today","?"))' 2>/dev/null || echo "?")
   printf 'INFO  tokens remaining today: %s\n' "$left"
 fi

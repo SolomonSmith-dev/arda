@@ -21,6 +21,8 @@ One LangGraph `StateGraph` (Sauron) classifies each request through native `tool
 
 ## How to run
 
+For a clean Linux host, follow the [release, rollback and recovery guide](docs/production-operations.md). It includes the mock rehearsal, health checks, private backup and restore, and incident steps.
+
 Clean clone, no API keys, no Docker. Needs [uv](https://docs.astral.sh/uv/) and Python 3.12.
 
 ```bash

@@ -1,0 +1,18 @@
+name: Clean-host rehearsal
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Rehearse release and recovery with synthetic data
+        run: bash scripts/rehearse-release.sh
+      - name: Audit the installed release dependencies
+        run: |
+          docker exec arda-demo-api-1 python -m pip list --exclude-editable --format freeze > "$RUNNER_TEMP/installed.txt"
+          pipx run pip-audit --no-deps --disable-pip -r "$RUNNER_TEMP/installed.txt"

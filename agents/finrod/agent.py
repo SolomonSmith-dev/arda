@@ -32,6 +32,7 @@ from agents.finrod.store import build_vector_store
 from core.config import Tier
 from core.logging import get_logger
 from core.models import AgentResult, AgentTask, TaskStatus
+from core.state_snapshot import index_lock
 
 log = get_logger("agents.finrod.agent")
 
@@ -102,7 +103,8 @@ class Finrod(BaseAgent):
         if self._persist_dir is None:
             return
         self._persist_dir.mkdir(parents=True, exist_ok=True)
-        self._index.storage_context.persist(persist_dir=str(self._persist_dir))
+        with index_lock(self._persist_dir, exclusive=True):
+            self._index.storage_context.persist(persist_dir=str(self._persist_dir))
 
     def seal(self) -> None:
         """Freeze the index: later ingest and forget calls are refused.
