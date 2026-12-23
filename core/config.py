@@ -23,6 +23,7 @@ class Settings(BaseSettings):
 
     # Auth
     arda_api_key: str
+    arda_commit: str = "unknown"
 
     # LLM providers. Anthropic is the sole provider after Phase 3:
     # Sauron (Opus, orchestrator), Finrod (Haiku, retriever), and

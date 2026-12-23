@@ -144,6 +144,8 @@ confirm "Spend limit set?"
 
 # ---------------------------------------------------------------- 6. container
 step "6. Build and start the demo container"
+export ARDA_COMMIT
+ARDA_COMMIT=$(git rev-parse HEAD)
 compose up -d --build api
 [ "$(compose ps -q | wc -l)" = 1 ] || fail "expected exactly one container"
 wait_healthy

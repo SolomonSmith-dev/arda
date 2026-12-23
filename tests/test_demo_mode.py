@@ -183,6 +183,43 @@ def test_daily_token_cap(demo_settings, no_redis, monkeypatch):
         assert r.status_code == 429 and "budget" in r.json()["error"]
 
 
+def test_demo_accepts_blank_private_key(demo_settings, no_redis, monkeypatch):
+    monkeypatch.setattr(settings, "arda_api_key", "")
+    with TestClient(api_main.create_app()) as client:
+        assert client.get("/health").status_code == 200
+
+
+def test_demo_readiness(client, monkeypatch):
+    monkeypatch.setattr(settings, "arda_commit", "abcd1234")
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert health.json()["commit"] == "abcd1234"
+    assert health.json()["mode"] == "demo"
+    monkeypatch.setattr(settings, "use_mock_llm", False)
+    assert client.get("/health").status_code == 503
+    monkeypatch.setattr(settings, "use_mock_llm", True)
+    client.app.state.demo.chunks = 0
+    assert client.get("/health").status_code == 503
+
+
+def test_demo_metrics_count_requests(client, monkeypatch):
+    first = client.post("/demo/ask", json={"message": INJECTION})
+    assert first.json()["trace"]["refused"]
+    assert client.post("/demo/ask", json={"message": ""}).status_code == 422
+
+    async def fail(task):
+        raise RuntimeError("synthetic failure")
+
+    monkeypatch.setattr(client.app.state.demo.sauron, "run", fail)
+    assert client.post("/demo/ask", json={"message": MARKER}).status_code == 500
+    metrics = client.get("/metrics").text
+    for name, count in {"requests": 3, "refusals": 2, "errors": 1}.items():
+        assert f"arda_demo_{name}_total {count}\n" in metrics
+    assert client.app.state.demo.tokens > 0
+    assert f"arda_demo_tokens_total {client.app.state.demo.tokens}\n" in metrics
+    assert MARKER not in metrics
+
+
 def test_input_limits(client):
     assert client.post("/demo/ask", json={"message": "x" * 501}).status_code == 422
     assert client.post("/demo/ask", json={"message": "   "}).status_code == 422

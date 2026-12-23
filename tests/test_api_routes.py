@@ -66,6 +66,23 @@ def test_unauthorized_returns_401(client: TestClient):
     assert resp.status_code == 401
 
 
+@pytest.mark.parametrize("key", ["", "   ", "replace-me", "replace-me-generate-with-openssl-rand-hex-32"])
+def test_private_startup_rejects_unusable_key(monkeypatch, key):
+    from api.main import create_app
+    from core.config import settings
+
+    monkeypatch.setattr(settings, "arda_api_key", key)
+    with (
+        pytest.raises(RuntimeError, match="^Set ARDA_API_KEY to a private, non-placeholder value$"),
+        TestClient(create_app()),
+    ):
+        pytest.fail("private API started")
+
+
+def test_blank_header_denied(client):
+    assert client.get("/agents/health", headers={"x-api-key": " "}).status_code == 401
+
+
 def test_plan_returns_intent_and_subtasks(client: TestClient):
     resp = client.post("/plan", json={"message": "uptime"}, headers=_auth())
     assert resp.status_code == 200

@@ -56,6 +56,11 @@ async def _make_checkpointer(stack: AsyncExitStack):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    key = settings.arda_api_key.strip()
+    if not settings.demo_mode and key in {
+        "", "replace-me", "replace-me-generate-with-openssl-rand-hex-32",
+    }:
+        raise RuntimeError("Set ARDA_API_KEY to a private, non-placeholder value")
     redis_up = redis_reachable()
     if redis_up:
         log.info("redis_connected")
